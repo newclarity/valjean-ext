@@ -125,7 +125,7 @@ Valjean and an extension agree on the newest protocol version both speak, separa
 just test
 ```
 
-Every exported symbol, message, protocol and text has a stability contract, in its doc comment or in `.go-stability/contracts.json`. A test fails when the code differs from the contracts or the schemas. `just lint` checks the contracts with [gostab](https://github.com/mikeschinkel/go-stability). After a change you mean:
+Every exported symbol, message, protocol and text has a stability contract, in its doc comment or in `.go-stability/contracts.json`. A test fails when the code differs from the contracts or the schemas. `just lint` checks the contracts with [gostab](https://github.com/mikeschinkel/go-stability). Both run on every push. After a change you mean:
 
 ```bash
 just contracts
