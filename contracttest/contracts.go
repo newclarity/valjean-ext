@@ -69,7 +69,7 @@ type Args struct {
 	Formats   []Format
 	Protocols []string
 	Env       []string
-	// Text is every literal text, by package.
+	// Text is every literal text, by package, as TextOf finds it.
 	Text map[string][]string
 	// GoPackages are the directories, relative to Root, whose exported symbols
 	// need a contract in their comments.
@@ -91,7 +91,7 @@ func Check(t *testing.T, args Args) {
 	for _, f := range args.Formats {
 		schema := "schemas/" + f.Name + ".schema.json"
 		c := Contract{Kind: "format", Name: f.Name, Protocols: f.Protocols, Direction: f.Direction, Schema: schema, Members: map[string]string{}}
-		for _, name := range pointers(reflect.TypeOf(f.Type), "", nil) {
+		for _, name := range pointers(reflect.TypeOf(f.Type), f.tag(), "", nil) {
 			c.Members[name] = "inherit"
 		}
 		want = append(want, c)

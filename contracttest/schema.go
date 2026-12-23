@@ -16,6 +16,7 @@ import (
 	"sort"
 	"strings"
 	"testing"
+	"time"
 )
 
 // Format is one JSON format a module reads or writes.
@@ -32,6 +33,19 @@ type Format struct {
 	Direction string
 	// Protocols lists the protocols the format works over, if any.
 	Protocols []string
+	// Tag is the struct tag that names the fields; empty means json.
+	Tag string
+	// AllOptional means a file may leave any field out, as a config may.
+	AllOptional bool
+	// OneOrMany are values of the types written as one string or a list.
+	OneOrMany []any
+}
+
+func (f Format) tag() string {
+	if f.Tag == "" {
+		return "json"
+	}
+	return f.Tag
 }
 
 // object is a JSON object that keeps its keys in order when written.
@@ -81,14 +95,20 @@ type schemaWriter struct {
 	defs map[string]any
 	docs map[string]string // package dir's "Type.Field" and "Type" → comment
 	root string
+	f    Format
 }
 
 // schemaOf returns the JSON Schema of a Go type.
 func schemaOf(t testing.TB, root string, f Format) []byte {
 	t.Helper()
-	w := &schemaWriter{t: t, defs: map[string]any{}, docs: map[string]string{}, root: root}
+	w := &schemaWriter{t: t, defs: map[string]any{}, docs: map[string]string{}, root: root, f: f}
 	typ := reflect.TypeOf(f.Type)
-	body := w.structSchema(typ)
+	var body object
+	if typ.Kind() == reflect.Struct {
+		body = w.structSchema(typ)
+	} else {
+		body = w.typeSchema(typ)
+	}
 	out := object{
 		{"$schema", "https://json-schema.org/draft/2020-12/schema"},
 		{"title", f.Name},
@@ -128,14 +148,14 @@ func (w *schemaWriter) structSchema(typ reflect.Type) (out object) {
 	if doc != "" {
 		out = append(out, member{"description", doc})
 	}
-	for _, f := range jsonFields(typ) {
+	for _, f := range jsonFields(typ, w.f.tag()) {
 		s := w.typeSchema(f.typ)
 		doc = w.docs[typ.PkgPath()+"."+typ.Name()+"."+f.goName]
 		if doc != "" {
 			s = append(object{{"description", doc}}, s...)
 		}
 		props = append(props, member{f.name, s})
-		if !f.optional {
+		if !f.optional && !w.f.AllOptional {
 			required = append(required, f.name)
 		}
 	}
@@ -147,7 +167,20 @@ func (w *schemaWriter) structSchema(typ reflect.Type) (out object) {
 }
 
 func (w *schemaWriter) typeSchema(typ reflect.Type) object {
+	for _, v := range w.f.OneOrMany {
+		if reflect.TypeOf(v) == typ {
+			list := object{{"type", "array"}, {"items", w.typeSchema(typ.Elem())}}
+			return object{{"anyOf", []object{w.typeSchema(typ.Elem()), list}}}
+		}
+	}
+	if typ == timeType {
+		return object{{"type", "string"}, {"format", "date-time"}}
+	}
 	switch typ.Kind() {
+	case reflect.Interface:
+		return object{}
+	case reflect.Array:
+		return object{{"type", "array"}, {"items", w.typeSchema(typ.Elem())}, {"minItems", typ.Len()}, {"maxItems", typ.Len()}}
 	case reflect.Pointer:
 		return w.typeSchema(typ.Elem())
 	case reflect.String:
@@ -176,16 +209,18 @@ func (w *schemaWriter) typeSchema(typ reflect.Type) object {
 	return nil
 }
 
+var timeType = reflect.TypeFor[time.Time]()
+
 type jsonField struct {
 	name, goName string
 	typ          reflect.Type
 	optional     bool
 }
 
-func jsonFields(typ reflect.Type) (fields []jsonField) {
+func jsonFields(typ reflect.Type, tag string) (fields []jsonField) {
 	for i := range typ.NumField() {
 		sf := typ.Field(i)
-		name, opts, _ := strings.Cut(sf.Tag.Get("json"), ",")
+		name, opts, _ := strings.Cut(sf.Tag.Get(tag), ",")
 		if !sf.IsExported() || name == "-" {
 			continue
 		}
@@ -250,8 +285,8 @@ func docText(doc *ast.CommentGroup) string {
 
 // pointers names a type's fields as go-stability does: JSON Pointers, with *
 // for any item or key. A type inside itself is named once.
-func pointers(typ reflect.Type, prefix string, inside []reflect.Type) (names []string) {
-	for typ.Kind() == reflect.Pointer || typ.Kind() == reflect.Map || typ.Kind() == reflect.Slice {
+func pointers(typ reflect.Type, tag, prefix string, inside []reflect.Type) (names []string) {
+	for typ.Kind() == reflect.Pointer || typ.Kind() == reflect.Map || typ.Kind() == reflect.Slice || typ.Kind() == reflect.Array {
 		if typ.Kind() != reflect.Pointer {
 			if typ.Elem().Kind() == reflect.Uint8 {
 				return names
@@ -260,7 +295,7 @@ func pointers(typ reflect.Type, prefix string, inside []reflect.Type) (names []s
 		}
 		typ = typ.Elem()
 	}
-	if typ.Kind() != reflect.Struct {
+	if typ.Kind() != reflect.Struct || typ == timeType {
 		return names
 	}
 	for _, t := range inside {
@@ -268,10 +303,10 @@ func pointers(typ reflect.Type, prefix string, inside []reflect.Type) (names []s
 			return names
 		}
 	}
-	for _, f := range jsonFields(typ) {
+	for _, f := range jsonFields(typ, tag) {
 		name := prefix + "/" + f.name
 		names = append(names, name)
-		names = append(names, pointers(f.typ, name, append(inside, typ))...)
+		names = append(names, pointers(f.typ, tag, name, append(inside, typ))...)
 	}
 	return names
 }
