@@ -75,7 +75,9 @@ Any program can be an extension. Valjean runs it with one word, sends JSON on st
 
 Before it installs an extension, Valjean shows its manifest: what it converts, which commands it adds, and why it goes online, uses the site's files or reads an environment variable. An extension gets only the environment variables it declares.
 
-You sign your program, and users trust your public key. Make a key once, and keep it secret:
+You sign your program, and each user decides whether to trust your public key. The key is your own: you don't need one from Valjean, nor an account or anyone's approval. Your signature proves that a program came from you and wasn't changed. It doesn't mean Valjean has reviewed it.
+
+Make a key once. Keep it secret, and keep a backup somewhere encrypted, such as a password manager:
 
 ```bash
 valjean plugin keygen author.key
@@ -88,6 +90,30 @@ valjean plugin sign --key author.key gallery
 ```
 
 Publish your public key on your own site, so users can check they have the right one.
+
+### If you lose your key, or someone steals it
+
+Restore a lost key from your backup. Without one, or if the key was stolen, make a new key, sign your releases with it and publish the new public key. Say on your site that the old key is no longer good, and why.
+
+Valjean refuses an update signed with a different key, so each user has to remove the extension, stop trusting the old key and start again with the new one:
+
+```bash
+valjean plugin remove gallery
+```
+
+```bash
+valjean plugin untrust <old key>
+```
+
+```bash
+valjean plugin trust --name "Ann Example" <new key>
+```
+
+```bash
+valjean plugin add ./gallery
+```
+
+Until a user does that, their Valjean still accepts programs signed with the old key. You can't take a key back for them, so tell them quickly if yours was stolen.
 
 ## Versions
 
