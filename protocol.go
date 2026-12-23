@@ -81,9 +81,9 @@ type Request struct {
 	// Protocol is the version the two sides agreed on.
 	Protocol int `json:"protocol"`
 	// Shortcode is set for ShortcodeHook.
-	Shortcode *ShortcodeRequest `json:"shortcode,omitempty"`
+	Shortcode *ShortcodeRequest `json:"shortcode,omitzero"`
 	// Command is set when a command runs.
-	Command *CommandRequest `json:"command,omitempty"`
+	Command *CommandRequest `json:"command,omitzero"`
 }
 
 // Reply answers a Request: Error when it failed, else the response matching
@@ -93,8 +93,8 @@ type Request struct {
 // - Stability: experimental
 // - Since: v0.1.0 (2026-12-23)
 type Reply struct {
-	Shortcode *ShortcodeResponse `json:"shortcode,omitempty"`
-	Error     *ReplyError        `json:"error,omitempty"`
+	Shortcode *ShortcodeResponse `json:"shortcode,omitzero"`
+	Error     *ReplyError        `json:"error,omitzero"`
 }
 
 // ReplyError says why a Request failed.
@@ -129,7 +129,7 @@ const (
 // - Stability: experimental
 // - Since: v0.1.0 (2026-12-23)
 type HostMessage struct {
-	Request *Request `json:"request,omitempty"`
+	Request *Request `json:"request,omitzero"`
 	// Stdin is what the user typed, in base64.
 	Stdin []byte `json:"stdin,omitempty"`
 	// EOF means there is no more to read.
@@ -148,5 +148,5 @@ type PluginMessage struct {
 	Stderr []byte `json:"stderr,omitempty"`
 	// Read asks for up to this many bytes of the user's input.
 	Read  int    `json:"read,omitzero"`
-	Reply *Reply `json:"reply,omitempty"`
+	Reply *Reply `json:"reply,omitzero"`
 }

@@ -26,7 +26,7 @@ type Command struct {
 	// Usage is the line help shows; empty means one made from the rest.
 	Usage string `json:"usage,omitempty"`
 	// Args declares the words the command takes, if any.
-	Args  *Args  `json:"args,omitempty"`
+	Args  *Args  `json:"args,omitzero"`
 	Flags []Flag `json:"flags,omitempty"`
 	// Commands are subcommands, such as plan in "tag plan".
 	Commands []Command `json:"commands,omitempty"`

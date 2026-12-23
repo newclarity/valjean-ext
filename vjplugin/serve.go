@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"sync"
+	"time"
 
 	"github.com/hashicorp/go-hclog"
 	plugin "github.com/hashicorp/go-plugin"
@@ -64,6 +65,7 @@ func Serve(ext vjext.Extension) {
 	if err != nil {
 		serveExec(ext) // It prints what is wrong and exits.
 	}
+	go exitWithParent()
 	plugin.Serve(&plugin.ServeConfig{
 		HandshakeConfig: Handshake,
 		VersionedPlugins: map[int]plugin.PluginSet{
@@ -75,6 +77,22 @@ func Serve(ext vjext.Extension) {
 		Logger: hclog.NewNullLogger(),
 	})
 }
+
+// exitWithParent ends the program when Valjean is gone without having stopped
+// it, as after a crash. On Windows a parent's ID never changes, so there this
+// does nothing.
+func exitWithParent() {
+	var parent int
+
+	parent = os.Getppid()
+	for os.Getppid() == parent {
+		time.Sleep(parentCheck)
+	}
+	os.Exit(1)
+}
+
+// parentCheck is how often a plugin looks whether Valjean still runs.
+const parentCheck = 2 * time.Second
 
 func serveExec(ext vjext.Extension) {
 	var code int
