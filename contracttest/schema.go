@@ -26,18 +26,32 @@ import (
 // - Since: v0.1.0 (2026-12-23)
 type Format struct {
 	// Name is the contract's name; the schema is schemas/<name>.schema.json.
+	//
+	// Contract: inherit
 	Name string
 	// Type is a value of the Go type the format is made from.
+	//
+	// Contract: inherit
 	Type any
 	// Direction is read or written, from the module's side.
+	//
+	// Contract: inherit
 	Direction string
 	// Protocols lists the protocols the format works over, if any.
+	//
+	// Contract: inherit
 	Protocols []string
 	// Tag is the struct tag that names the fields; empty means json.
+	//
+	// Contract: inherit
 	Tag string
 	// AllOptional means a file may leave any field out, as a config may.
+	//
+	// Contract: inherit
 	AllOptional bool
 	// OneOrMany are values of the types written as one string or a list.
+	//
+	// Contract: inherit
 	OneOrMany []any
 }
 
@@ -279,7 +293,7 @@ func docText(doc *ast.CommentGroup) string {
 	if doc == nil {
 		return ""
 	}
-	text, _, _ := strings.Cut(doc.Text(), "\nContract:")
+	text, _, _ := strings.Cut("\n"+doc.Text(), "\nContract:")
 	return strings.Join(strings.Fields(text), " ")
 }
 

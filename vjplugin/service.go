@@ -24,8 +24,10 @@ type Envelope = wrapperspb.BytesValue
 // - Stability: experimental
 // - Since: v0.1.0 (2026-12-23)
 const (
+	// Contract: inherit
 	CallMethod = "/valjean.plugin.Extension/Call"
-	RunMethod  = "/valjean.plugin.Extension/Run"
+	// Contract: inherit
+	RunMethod = "/valjean.plugin.Extension/Run"
 )
 
 // RunStream describes the Run method, for a client.

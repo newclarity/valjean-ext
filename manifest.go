@@ -19,23 +19,40 @@ import (
 type Manifest struct {
 	// Name identifies the extension: lower-case letters, digits and dashes,
 	// starting with a letter.
+	//
+	// Contract: inherit
 	Name string `json:"name"`
 	// Version is the extension's own release, such as v1.2.0. It has nothing
 	// to do with protocol versions.
-	Version     string `json:"version"`
+	//
+	// Contract: inherit
+	Version string `json:"version"`
+	// Contract: inherit
 	Description string `json:"description"`
-	Author      string `json:"author,omitempty"`
-	URL         string `json:"url,omitempty"`
+	// Contract: inherit
+	Author string `json:"author,omitempty"`
+	// Contract: inherit
+	URL string `json:"url,omitempty"`
 	// Protocols are the versions of each protocol the program speaks.
 	// vjplugin.Serve and vjexec.Serve fill it in; leave it empty in Go.
+	//
+	// Contract: inherit
 	Protocols map[string][]int `json:"protocols,omitempty"`
 	// Hooks names the hooks the extension implements.
+	//
+	// Contract: inherit
 	Hooks []string `json:"hooks,omitempty"`
 	// Shortcodes names the shortcodes it wants to see, for ShortcodeHook.
+	//
+	// Contract: inherit
 	Shortcodes []string `json:"shortcodes,omitempty"`
 	// Commands are the commands it adds.
+	//
+	// Contract: inherit
 	Commands []Command `json:"commands,omitempty"`
 	// Needs is what it uses beyond the data Valjean sends it.
+	//
+	// Contract: inherit
 	Needs Needs `json:"needs,omitzero"`
 }
 
@@ -47,11 +64,17 @@ type Manifest struct {
 // - Since: v0.1.0 (2026-12-23)
 type Needs struct {
 	// Network says why the extension goes online; empty means it doesn't.
+	//
+	// Contract: inherit
 	Network string `json:"network,omitempty"`
 	// Site says why its commands read or change the Hugo site's files. Only
 	// then do they learn where the site is.
+	//
+	// Contract: inherit
 	Site string `json:"site,omitempty"`
 	// Env lists the environment variables it reads. It gets no others.
+	//
+	// Contract: inherit
 	Env []EnvNeed `json:"env,omitempty"`
 }
 
@@ -61,7 +84,9 @@ type Needs struct {
 // - Stability: experimental
 // - Since: v0.1.0 (2026-12-23)
 type EnvNeed struct {
-	Name   string `json:"name"`
+	// Contract: inherit
+	Name string `json:"name"`
+	// Contract: inherit
 	Reason string `json:"reason"`
 }
 

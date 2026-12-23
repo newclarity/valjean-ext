@@ -9,8 +9,10 @@ package vjext
 // - Stability: experimental
 // - Since: v0.1.0 (2026-12-23)
 const (
+	// Contract: inherit
 	PluginProtocol = "valjean.plugin"
-	ExecProtocol   = "valjean.exec"
+	// Contract: inherit
+	ExecProtocol = "valjean.exec"
 )
 
 // Versions of each protocol this package speaks. A version changes only when
@@ -20,8 +22,10 @@ const (
 // - Stability: experimental
 // - Since: v0.1.0 (2026-12-23)
 const (
+	// Contract: inherit
 	PluginVersion1 = 1
-	ExecVersion1   = 1
+	// Contract: inherit
+	ExecVersion1 = 1
 )
 
 // ExitUnsupportedProtocol is the exit code of an exec program sent a protocol
@@ -48,11 +52,17 @@ const RequestEnv = "VALJEAN_REQUEST"
 const (
 	// DescribeVerb asks for the manifest: HostInfo on stdin, Manifest on
 	// stdout. Plugin programs answer it too.
+	//
+	// Contract: inherit
 	DescribeVerb = "describe"
 	// HookVerb calls a hook: Request on stdin, Reply on stdout.
+	//
+	// Contract: inherit
 	HookVerb = "hook"
 	// CommandVerb runs a command: Request in RequestEnv, the user's own
 	// stdin, stdout and stderr.
+	//
+	// Contract: inherit
 	CommandVerb = "command"
 )
 
@@ -64,10 +74,16 @@ const (
 // - Since: v0.1.0 (2026-12-23)
 type HostInfo struct {
 	// Version is Valjean's release, such as v0.2.0.
+	//
+	// Contract: inherit
 	Version string `json:"version"`
 	// Protocols are the versions of each protocol Valjean speaks.
+	//
+	// Contract: inherit
 	Protocols map[string][]int `json:"protocols"`
 	// Hooks are the hooks Valjean offers.
+	//
+	// Contract: inherit
 	Hooks []string `json:"hooks"`
 }
 
@@ -79,10 +95,16 @@ type HostInfo struct {
 // - Since: v0.1.0 (2026-12-23)
 type Request struct {
 	// Protocol is the version the two sides agreed on.
+	//
+	// Contract: inherit
 	Protocol int `json:"protocol"`
 	// Shortcode is set for ShortcodeHook.
+	//
+	// Contract: inherit
 	Shortcode *ShortcodeRequest `json:"shortcode,omitzero"`
 	// Command is set when a command runs.
+	//
+	// Contract: inherit
 	Command *CommandRequest `json:"command,omitzero"`
 }
 
@@ -93,8 +115,10 @@ type Request struct {
 // - Stability: experimental
 // - Since: v0.1.0 (2026-12-23)
 type Reply struct {
+	// Contract: inherit
 	Shortcode *ShortcodeResponse `json:"shortcode,omitzero"`
-	Error     *ReplyError        `json:"error,omitzero"`
+	// Contract: inherit
+	Error *ReplyError `json:"error,omitzero"`
 }
 
 // ReplyError says why a Request failed.
@@ -104,7 +128,10 @@ type Reply struct {
 // - Since: v0.1.0 (2026-12-23)
 type ReplyError struct {
 	// Code is one of the Code constants. More may be added.
-	Code    string `json:"code"`
+	//
+	// Contract: inherit
+	Code string `json:"code"`
+	// Contract: inherit
 	Message string `json:"message"`
 }
 
@@ -115,10 +142,16 @@ type ReplyError struct {
 // - Since: v0.1.0 (2026-12-23)
 const (
 	// FailedCode means the extension returned an error.
+	//
+	// Contract: inherit
 	FailedCode = "failed"
 	// BadRequestCode means the request couldn't be read.
+	//
+	// Contract: inherit
 	BadRequestCode = "bad_request"
 	// UnsupportedCode means the extension doesn't do what was asked.
+	//
+	// Contract: inherit
 	UnsupportedCode = "unsupported"
 )
 
@@ -129,10 +162,15 @@ const (
 // - Stability: experimental
 // - Since: v0.1.0 (2026-12-23)
 type HostMessage struct {
+	// Contract: inherit
 	Request *Request `json:"request,omitzero"`
 	// Stdin is what the user typed, in base64.
+	//
+	// Contract: inherit
 	Stdin []byte `json:"stdin,omitempty"`
 	// EOF means there is no more to read.
+	//
+	// Contract: inherit
 	EOF bool `json:"eof,omitzero"`
 }
 
@@ -144,9 +182,15 @@ type HostMessage struct {
 // - Since: v0.1.0 (2026-12-23)
 type PluginMessage struct {
 	// Stdout and Stderr are output to print, in base64.
+	//
+	// Contract: inherit
 	Stdout []byte `json:"stdout,omitempty"`
+	// Contract: inherit
 	Stderr []byte `json:"stderr,omitempty"`
 	// Read asks for up to this many bytes of the user's input.
-	Read  int    `json:"read,omitzero"`
+	//
+	// Contract: inherit
+	Read int `json:"read,omitzero"`
+	// Contract: inherit
 	Reply *Reply `json:"reply,omitzero"`
 }

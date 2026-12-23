@@ -23,8 +23,10 @@ import (
 // - Stability: internal
 // - Since: v0.1.0 (2026-12-23)
 type File struct {
-	SpecVersion string     `json:"spec_version"`
-	Contracts   []Contract `json:"contracts"`
+	// Contract: inherit
+	SpecVersion string `json:"spec_version"`
+	// Contract: inherit
+	Contracts []Contract `json:"contracts"`
 }
 
 // Contract is one entry of a File.
@@ -33,15 +35,28 @@ type File struct {
 // - Stability: internal
 // - Since: v0.1.0 (2026-12-23)
 type Contract struct {
-	Kind      string            `json:"kind"`
-	Name      string            `json:"name"`
-	Protocols []string          `json:"protocols,omitempty"`
-	Direction string            `json:"direction,omitempty"`
-	Schema    string            `json:"schema,omitempty"`
-	Stability string            `json:"stability"`
-	Since     string            `json:"since"`
-	Note      string            `json:"note,omitempty"`
-	Members   map[string]string `json:"members,omitempty"`
+	// Contract: inherit
+	Kind string `json:"kind"`
+	// Contract: inherit
+	Name string `json:"name"`
+	// Contract: inherit
+	Protocols []string `json:"protocols,omitempty"`
+	// Contract: inherit
+	Direction string `json:"direction,omitempty"`
+	// Contract: inherit
+	Schema string `json:"schema,omitempty"`
+	// Description is the file that describes a program's commands.
+	//
+	// Contract: inherit
+	Description string `json:"description,omitempty"`
+	// Contract: inherit
+	Stability string `json:"stability"`
+	// Contract: inherit
+	Since string `json:"since"`
+	// Contract: inherit
+	Note string `json:"note,omitempty"`
+	// Contract: inherit
+	Members map[string]string `json:"members,omitempty"`
 }
 
 var (
@@ -59,20 +74,44 @@ const contractsFile = ".go-stability/contracts.json"
 // - Since: v0.1.0 (2026-12-23)
 type Args struct {
 	// Root is the module's directory.
+	//
+	// Contract: inherit
 	Root string
 	// Update writes the schemas, and adds an experimental contract for
 	// whatever has none, instead of failing.
+	//
+	// Contract: inherit
 	Update bool
 	// Since goes into added contracts, such as "v0.1.0 (2026-12-23)".
+	//
+	// Contract: inherit
 	Since string
 	// Formats, Protocols and Env are everything of those kinds there is.
-	Formats   []Format
+	//
+	// Contract: inherit
+	Formats []Format
+	// Contract: inherit
 	Protocols []string
-	Env       []string
+	// Contract: inherit
+	Env []string
 	// Text is every literal text, by package, as TextOf finds it.
+	//
+	// Contract: inherit
 	Text map[string][]string
+	// More are contracts of other kinds, such as command. Only their kind, name,
+	// description and members are read.
+	//
+	// Contract: inherit
+	More []Contract
+	// Files are what each file should hold, by its path relative to Root. A
+	// command's description file is one.
+	//
+	// Contract: inherit
+	Files map[string][]byte
 	// GoPackages are the directories, relative to Root, whose exported symbols
 	// need a contract in their comments.
+	//
+	// Contract: inherit
 	GoPackages []string
 }
 
@@ -106,6 +145,10 @@ func Check(t *testing.T, args Args) {
 			c.Members[text] = "inherit"
 		}
 		want = append(want, c)
+	}
+	want = append(want, args.More...)
+	for _, path := range sortedKeys(args.Files) {
+		checkFile(t, args, path, args.Files[path])
 	}
 	checkContracts(t, args, want)
 	for _, dir := range args.GoPackages {
@@ -168,8 +211,8 @@ func checkContracts(t *testing.T, args Args, want []Contract) {
 				t.Errorf("%s: contract for %q, which doesn't exist", key, name)
 			}
 		}
-		if ok && !args.Update && (!slices.Equal(h.Protocols, w.Protocols) || h.Direction != w.Direction || h.Schema != w.Schema) {
-			t.Errorf("%s: protocols, direction or schema differ from the code", key)
+		if ok && !args.Update && (!slices.Equal(h.Protocols, w.Protocols) || h.Direction != w.Direction || h.Schema != w.Schema || h.Description != w.Description) {
+			t.Errorf("%s: protocols, direction, schema or description differ from the code", key)
 		}
 		w.Stability, w.Since, w.Note = h.Stability, h.Since, h.Note
 		out.Contracts = append(out.Contracts, w)
@@ -208,7 +251,7 @@ func checkFile(t *testing.T, args Args, name string, want []byte) {
 		return
 	}
 	if !bytes.Equal(got, want) {
-		t.Errorf("%s differs from its Go type; if the change is meant, run: just contracts", name)
+		t.Errorf("%s differs from the code; if the change is meant, run: just contracts", name)
 	}
 }
 

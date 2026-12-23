@@ -22,10 +22,16 @@ import (
 // - Since: v0.1.0 (2026-12-23)
 type Args struct {
 	// Words is the command line without the program's name.
-	Words  []string
+	//
+	// Contract: inherit
+	Words []string
+	// Contract: inherit
 	Getenv func(string) string
-	Stdin  io.Reader
+	// Contract: inherit
+	Stdin io.Reader
+	// Contract: inherit
 	Stdout io.Writer
+	// Contract: inherit
 	Stderr io.Writer
 }
 
