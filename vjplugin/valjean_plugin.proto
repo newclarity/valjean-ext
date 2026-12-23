@@ -1,0 +1,16 @@
+// The gRPC service a Valjean plugin serves through hashicorp/go-plugin.
+// Every message is JSON inside one bytes field; schemas/ describes the JSON.
+syntax = "proto3";
+
+package valjean.plugin;
+
+message Envelope {
+  bytes json = 1;
+}
+
+service Extension {
+  // Call answers a hook: Request in, Reply out.
+  rpc Call(Envelope) returns (Envelope);
+  // Run runs a command: HostMessage in, PluginMessage out, until the Reply.
+  rpc Run(stream Envelope) returns (stream Envelope);
+}

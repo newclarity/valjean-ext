@@ -1,0 +1,211 @@
+{
+  "spec_version": "v0.1",
+  "contracts": [
+    {
+      "kind": "protocol",
+      "name": "valjean.plugin/1",
+      "stability": "experimental",
+      "since": "v0.1.0 (2026-12-23)"
+    },
+    {
+      "kind": "protocol",
+      "name": "valjean.exec/1",
+      "stability": "experimental",
+      "since": "v0.1.0 (2026-12-23)"
+    },
+    {
+      "kind": "format",
+      "name": "manifest",
+      "protocols": [
+        "valjean.plugin/1",
+        "valjean.exec/1"
+      ],
+      "direction": "written",
+      "schema": "schemas/manifest.schema.json",
+      "stability": "experimental",
+      "since": "v0.1.0 (2026-12-23)",
+      "members": {
+        "/author": "inherit",
+        "/commands": "inherit",
+        "/commands/*/args": "inherit",
+        "/commands/*/args/description": "inherit",
+        "/commands/*/args/many": "inherit",
+        "/commands/*/args/name": "inherit",
+        "/commands/*/args/required": "inherit",
+        "/commands/*/commands": "inherit",
+        "/commands/*/description": "inherit",
+        "/commands/*/flags": "inherit",
+        "/commands/*/flags/*/default": "inherit",
+        "/commands/*/flags/*/description": "inherit",
+        "/commands/*/flags/*/name": "inherit",
+        "/commands/*/flags/*/required": "inherit",
+        "/commands/*/flags/*/short": "inherit",
+        "/commands/*/flags/*/type": "inherit",
+        "/commands/*/name": "inherit",
+        "/commands/*/terminal": "inherit",
+        "/commands/*/usage": "inherit",
+        "/description": "inherit",
+        "/hooks": "inherit",
+        "/name": "inherit",
+        "/needs": "inherit",
+        "/needs/env": "inherit",
+        "/needs/env/*/name": "inherit",
+        "/needs/env/*/reason": "inherit",
+        "/needs/network": "inherit",
+        "/needs/site": "inherit",
+        "/protocols": "inherit",
+        "/shortcodes": "inherit",
+        "/url": "inherit",
+        "/version": "inherit"
+      }
+    },
+    {
+      "kind": "format",
+      "name": "host-info",
+      "protocols": [
+        "valjean.plugin/1",
+        "valjean.exec/1"
+      ],
+      "direction": "read",
+      "schema": "schemas/host-info.schema.json",
+      "stability": "experimental",
+      "since": "v0.1.0 (2026-12-23)",
+      "members": {
+        "/hooks": "inherit",
+        "/protocols": "inherit",
+        "/version": "inherit"
+      }
+    },
+    {
+      "kind": "format",
+      "name": "request",
+      "protocols": [
+        "valjean.plugin/1",
+        "valjean.exec/1"
+      ],
+      "direction": "read",
+      "schema": "schemas/request.schema.json",
+      "stability": "experimental",
+      "since": "v0.1.0 (2026-12-23)",
+      "members": {
+        "/command": "inherit",
+        "/command/args": "inherit",
+        "/command/command": "inherit",
+        "/command/dry_run": "inherit",
+        "/command/flags": "inherit",
+        "/command/force": "inherit",
+        "/command/quiet": "inherit",
+        "/command/site_dir": "inherit",
+        "/command/verbosity": "inherit",
+        "/protocol": "inherit",
+        "/shortcode": "inherit",
+        "/shortcode/attributes": "inherit",
+        "/shortcode/changed_by": "inherit",
+        "/shortcode/content": "inherit",
+        "/shortcode/format": "inherit",
+        "/shortcode/name": "inherit",
+        "/shortcode/output": "inherit",
+        "/shortcode/post": "inherit",
+        "/shortcode/post/id": "inherit",
+        "/shortcode/post/type": "inherit",
+        "/shortcode/source": "inherit",
+        "/shortcode/values": "inherit"
+      }
+    },
+    {
+      "kind": "format",
+      "name": "reply",
+      "protocols": [
+        "valjean.plugin/1",
+        "valjean.exec/1"
+      ],
+      "direction": "written",
+      "schema": "schemas/reply.schema.json",
+      "stability": "experimental",
+      "since": "v0.1.0 (2026-12-23)",
+      "members": {
+        "/error": "inherit",
+        "/error/code": "inherit",
+        "/error/message": "inherit",
+        "/shortcode": "inherit",
+        "/shortcode/changed": "inherit",
+        "/shortcode/format": "inherit",
+        "/shortcode/output": "inherit"
+      }
+    },
+    {
+      "kind": "format",
+      "name": "host-message",
+      "protocols": [
+        "valjean.plugin/1"
+      ],
+      "direction": "read",
+      "schema": "schemas/host-message.schema.json",
+      "stability": "experimental",
+      "since": "v0.1.0 (2026-12-23)",
+      "members": {
+        "/eof": "inherit",
+        "/request": "inherit",
+        "/request/command": "inherit",
+        "/request/command/args": "inherit",
+        "/request/command/command": "inherit",
+        "/request/command/dry_run": "inherit",
+        "/request/command/flags": "inherit",
+        "/request/command/force": "inherit",
+        "/request/command/quiet": "inherit",
+        "/request/command/site_dir": "inherit",
+        "/request/command/verbosity": "inherit",
+        "/request/protocol": "inherit",
+        "/request/shortcode": "inherit",
+        "/request/shortcode/attributes": "inherit",
+        "/request/shortcode/changed_by": "inherit",
+        "/request/shortcode/content": "inherit",
+        "/request/shortcode/format": "inherit",
+        "/request/shortcode/name": "inherit",
+        "/request/shortcode/output": "inherit",
+        "/request/shortcode/post": "inherit",
+        "/request/shortcode/post/id": "inherit",
+        "/request/shortcode/post/type": "inherit",
+        "/request/shortcode/source": "inherit",
+        "/request/shortcode/values": "inherit",
+        "/stdin": "inherit"
+      }
+    },
+    {
+      "kind": "format",
+      "name": "plugin-message",
+      "protocols": [
+        "valjean.plugin/1"
+      ],
+      "direction": "written",
+      "schema": "schemas/plugin-message.schema.json",
+      "stability": "experimental",
+      "since": "v0.1.0 (2026-12-23)",
+      "members": {
+        "/read": "inherit",
+        "/reply": "inherit",
+        "/reply/error": "inherit",
+        "/reply/error/code": "inherit",
+        "/reply/error/message": "inherit",
+        "/reply/shortcode": "inherit",
+        "/reply/shortcode/changed": "inherit",
+        "/reply/shortcode/format": "inherit",
+        "/reply/shortcode/output": "inherit",
+        "/stderr": "inherit",
+        "/stdout": "inherit"
+      }
+    },
+    {
+      "kind": "env",
+      "name": "VALJEAN_REQUEST",
+      "stability": "experimental",
+      "since": "v0.1.0 (2026-12-23)"
+    },
+    {
+      "kind": "env",
+      "name": "VALJEAN_PLUGIN",
+      "stability": "experimental",
+      "since": "v0.1.0 (2026-12-23)"
+    }
+  ]
+}

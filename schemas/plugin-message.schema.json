@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "plugin-message",
+  "description": "PluginMessage goes from a plugin to Valjean while a command runs. The last one carries the Reply.",
+  "type": "object",
+  "properties": {
+    "stdout": {
+      "description": "Stdout and Stderr are output to print, in base64.",
+      "type": "string",
+      "contentEncoding": "base64"
+    },
+    "stderr": {
+      "type": "string",
+      "contentEncoding": "base64"
+    },
+    "read": {
+      "description": "Read asks for up to this many bytes of the user's input.",
+      "type": "integer"
+    },
+    "reply": {
+      "$ref": "#/$defs/Reply"
+    }
+  },
+  "$defs": {
+    "Reply": {
+      "description": "Reply answers a Request: Error when it failed, else the response matching the request. A command that succeeds has an empty Reply.",
+      "type": "object",
+      "properties": {
+        "shortcode": {
+          "$ref": "#/$defs/ShortcodeResponse"
+        },
+        "error": {
+          "$ref": "#/$defs/ReplyError"
+        }
+      }
+    },
+    "ReplyError": {
+      "description": "ReplyError says why a Request failed.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "Code is one of the Code constants. More may be added.",
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ]
+    },
+    "ShortcodeResponse": {
+      "description": "ShortcodeResponse is a stage's answer. The zero value means unchanged.",
+      "type": "object",
+      "properties": {
+        "changed": {
+          "description": "Changed is false when the stage leaves the output as it was.",
+          "type": "boolean"
+        },
+        "output": {
+          "description": "Output replaces the output so far. Empty counts as unchanged, because a shortcode with no output counts as not converted and stays in the page; to remove one, return an HTML comment.",
+          "type": "string"
+        },
+        "format": {
+          "description": "Format is Output's format; empty means MarkdownFormat.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "changed"
+      ]
+    }
+  }
+}

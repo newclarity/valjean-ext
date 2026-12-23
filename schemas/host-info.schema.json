@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "host-info",
+  "description": "HostInfo is what Valjean tells a program about itself when it asks for the manifest.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "description": "Version is Valjean's release, such as v0.2.0.",
+      "type": "string"
+    },
+    "protocols": {
+      "description": "Protocols are the versions of each protocol Valjean speaks.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      }
+    },
+    "hooks": {
+      "description": "Hooks are the hooks Valjean offers.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "version",
+    "protocols",
+    "hooks"
+  ]
+}

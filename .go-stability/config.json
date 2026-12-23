@@ -1,0 +1,4 @@
+{
+  "require": ["./..."],
+  "cover": ["format", "protocol", "env"]
+}

@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "host-message",
+  "description": "HostMessage goes from Valjean to a plugin while a command runs. The first one carries the Request; the rest answer the plugin's reads.",
+  "type": "object",
+  "properties": {
+    "request": {
+      "$ref": "#/$defs/Request"
+    },
+    "stdin": {
+      "description": "Stdin is what the user typed, in base64.",
+      "type": "string",
+      "contentEncoding": "base64"
+    },
+    "eof": {
+      "description": "EOF means there is no more to read.",
+      "type": "boolean"
+    }
+  },
+  "$defs": {
+    "CommandRequest": {
+      "description": "CommandRequest is one run of a command.",
+      "type": "object",
+      "properties": {
+        "command": {
+          "description": "Command is the command's names, such as [\"tag\", \"plan\"].",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "flags": {
+          "description": "Flags holds every flag the command declares, typed or not.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "site_dir": {
+          "description": "SiteDir is the Hugo site's directory, only for an extension that declares SiteNeed.",
+          "type": "string"
+        },
+        "dry_run": {
+          "description": "DryRun, Force, Quiet and Verbosity are Valjean's own flags.",
+          "type": "boolean"
+        },
+        "force": {
+          "type": "boolean"
+        },
+        "quiet": {
+          "type": "boolean"
+        },
+        "verbosity": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "command",
+        "args",
+        "flags",
+        "dry_run",
+        "force",
+        "quiet",
+        "verbosity"
+      ]
+    },
+    "Post": {
+      "description": "Post identifies a WordPress post.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "type": {
+          "description": "Type is the post type, such as post or page.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type"
+      ]
+    },
+    "Request": {
+      "description": "Request is one call from Valjean to an extension. Exactly one of Shortcode and Command is set.",
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "description": "Protocol is the version the two sides agreed on.",
+          "type": "integer"
+        },
+        "shortcode": {
+          "description": "Shortcode is set for ShortcodeHook.",
+          "$ref": "#/$defs/ShortcodeRequest"
+        },
+        "command": {
+          "description": "Command is set when a command runs.",
+          "$ref": "#/$defs/CommandRequest"
+        }
+      },
+      "required": [
+        "protocol"
+      ]
+    },
+    "ShortcodeRequest": {
+      "description": "ShortcodeRequest is one shortcode in one post, and what earlier stages of the pipeline made of it. Valjean's own converter is the first stage.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Name, Attributes, Values, Content and Source are the original shortcode. They are the same for every stage.",
+          "type": "string"
+        },
+        "attributes": {
+          "description": "Attributes are the name=value attributes, with names in lower case.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "values": {
+          "description": "Values are the attributes without a name, as in [video wide \"a.mp4\"].",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "content": {
+          "description": "Content is the text between [name] and [/name], as WordPress stored it.",
+          "type": "string"
+        },
+        "source": {
+          "description": "Source is the whole shortcode, tags included.",
+          "type": "string"
+        },
+        "output": {
+          "description": "Output is what earlier stages made of it, empty when none did.",
+          "type": "string"
+        },
+        "format": {
+          "description": "Format is Output's format.",
+          "type": "string"
+        },
+        "changed_by": {
+          "description": "ChangedBy names the stages that changed Output, in order. Valjean's own converter is \"valjean\".",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "post": {
+          "description": "Post is the post the shortcode is in.",
+          "$ref": "#/$defs/Post"
+        }
+      },
+      "required": [
+        "name",
+        "attributes",
+        "values",
+        "content",
+        "source",
+        "output",
+        "format",
+        "changed_by",
+        "post"
+      ]
+    }
+  }
+}

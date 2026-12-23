@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "manifest",
+  "description": "Manifest says what an extension is, does and needs. Valjean shows it to the user before it installs the extension.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "description": "Name identifies the extension: lower-case letters, digits and dashes, starting with a letter.",
+      "type": "string"
+    },
+    "version": {
+      "description": "Version is the extension's own release, such as v1.2.0. It has nothing to do with protocol versions.",
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "url": {
+      "type": "string"
+    },
+    "protocols": {
+      "description": "Protocols are the versions of each protocol the program speaks. vjplugin.Serve and vjexec.Serve fill it in; leave it empty in Go.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      }
+    },
+    "hooks": {
+      "description": "Hooks names the hooks the extension implements.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "shortcodes": {
+      "description": "Shortcodes names the shortcodes it wants to see, for ShortcodeHook.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "commands": {
+      "description": "Commands are the commands it adds.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Command"
+      }
+    },
+    "needs": {
+      "description": "Needs is what it uses beyond the data Valjean sends it.",
+      "$ref": "#/$defs/Needs"
+    }
+  },
+  "required": [
+    "name",
+    "version",
+    "description"
+  ],
+  "$defs": {
+    "Args": {
+      "description": "Args declares the words a command takes after its name.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "many": {
+          "description": "Many accepts more than one word.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "description"
+      ]
+    },
+    "Command": {
+      "description": "Command declares one command in a Manifest.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "usage": {
+          "description": "Usage is the line help shows; empty means one made from the rest.",
+          "type": "string"
+        },
+        "args": {
+          "description": "Args declares the words the command takes, if any.",
+          "$ref": "#/$defs/Args"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Flag"
+          }
+        },
+        "commands": {
+          "description": "Commands are subcommands, such as plan in \"tag plan\".",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Command"
+          }
+        },
+        "terminal": {
+          "description": "Terminal means the command needs the user's own terminal, as a full-screen interface does. Only an exec program can have one.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "description"
+      ]
+    },
+    "EnvNeed": {
+      "description": "EnvNeed is one environment variable an extension reads.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "reason"
+      ]
+    },
+    "Flag": {
+      "description": "Flag declares one flag of a command.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Name is the long name, without dashes.",
+          "type": "string"
+        },
+        "short": {
+          "description": "Short is one letter, or empty.",
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "type": {
+          "description": "Type is one of the Flag constants.",
+          "type": "string"
+        },
+        "default": {
+          "description": "Default is the value when the flag isn't typed, as it would be typed.",
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "type"
+      ]
+    },
+    "Needs": {
+      "description": "Needs lists what an extension uses. The text of each is the reason, shown to the user.",
+      "type": "object",
+      "properties": {
+        "network": {
+          "description": "Network says why the extension goes online; empty means it doesn't.",
+          "type": "string"
+        },
+        "site": {
+          "description": "Site says why its commands read or change the Hugo site's files. Only then do they learn where the site is.",
+          "type": "string"
+        },
+        "env": {
+          "description": "Env lists the environment variables it reads. It gets no others.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EnvNeed"
+          }
+        }
+      }
+    }
+  }
+}
