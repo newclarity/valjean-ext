@@ -111,7 +111,7 @@
           }
         },
         "commands": {
-          "description": "Commands are subcommands, such as plan in \"tag plan\".",
+          "description": "Commands are subcommands, such as plan in \"tag plan\". A command that has them shows its help when run without any words.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/Command"

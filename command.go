@@ -28,7 +28,8 @@ type Command struct {
 	// Args declares the words the command takes, if any.
 	Args  *Args  `json:"args,omitzero"`
 	Flags []Flag `json:"flags,omitempty"`
-	// Commands are subcommands, such as plan in "tag plan".
+	// Commands are subcommands, such as plan in "tag plan". A command that has
+	// them shows its help when run without any words.
 	Commands []Command `json:"commands,omitempty"`
 	// Terminal means the command needs the user's own terminal, as a
 	// full-screen interface does. Only an exec program can have one.
